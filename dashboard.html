@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - AgriGuard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">AgriGuard Dashboard</div>
+        <div id="user-display">Welcome, Farmer</div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <ul>
+                <li onclick="showSection('overview')">🏠 Overview</li>
+                <li onclick="showSection('biosecurity')">🛡️ Biosecurity Log</li>
+                <li onclick="showSection('inventory')">📦 Inventory Module</li>
+                <li onclick="window.location.href='index.html'">🚪 Logout</li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <h2 id="section-title">Farm Overview</h2>
+            
+            <!-- Stats Section -->
+            <div id="overview-section">
+                <div class="stats-grid">
+                    <div class="card">
+                        <h3 id="farm-type-display">Pig Farm</h3>
+                        <p>Current Capacity: <strong>95%</strong></p>
+                    </div>
+                    <div class="card">
+                        <h3>Biosecurity Status</h3>
+                        <div class="zoning-status">
+                            <span class="status-badge green">Clean Zone: Secure</span>
+                            <span class="status-badge green">Dirty Zone: Secure</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Last Alert</h3>
+                        <p><strong>No Incursions</strong></p>
+                        <small>Last check: 10:00 AM</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biosecurity Log Section (Hidden by default) -->
+            <div id="biosecurity-section" style="display: none;">
+                <div class="card">
+                    <h3>Register Visitor / Vehicle</h3>
+                    <form id="logForm">
+                        <div class="form-group">
+                            <label>Visitor Name</label>
+                            <input type="text" id="vName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Purpose</label>
+                            <select>
+                                <option>Delivery</option>
+                                <option>Vet Visit</option>
+                                <option>Maintenance</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Disinfection Method</label>
+                            <select>
+                                <option>Shower In</option>
+                                <option>Foot Dip</option>
+                                <option>Vehicle Sprayed</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn" onclick="addLog()">Log Entry</button>
+                    </form>
+                </div>
+                <br>
+                <div class="card">
+                    <h3>Recent Logs</h3>
+                    <ul id="log-list" style="list-style: none; padding: 0;">
+                        <li style="border-bottom: 1px solid #eee; padding: 10px;">No logs recorded yet.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Inventory Module Section (Hidden by default) -->
+            <div id="inventory-section" style="display: none;">
+                <div class="stats-grid">
+                    <div class="card" style="border-left: 5px solid #4caf50;">
+                        <h3>🐷 Feed Stock</h3>
+                        <p id="feed-qty">Quantity: 500 kg</p>
+                        <small>Min Level: 100 kg</small>
+                    </div>
+                    <div class="card" style="border-left: 5px solid #f44336;">
+                        <h3>💊 Medicines</h3>
+                        <p id="med-qty">Items: 45 units</p>
+                        <small>Expiring Soon: 5</small>
+                    </div>
+                    <div class="card" style="border-left: 5px solid #2196f3;">
+                        <h3>🧴 Disinfectants</h3>
+                        <p id="dis-qty">Liters: 80 L</p>
+                        <small>Min Level: 20 L</small>
+                    </div>
+                </div>
+
+                <!-- Add Item Form -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3>➕ Add New Inventory Item</h3>
+                    <form id="inventoryForm">
+                        <div class="form-group">
+                            <label>Item Category</label>
+                            <select id="itemCategory">
+                                <option value="Feed">Feed (Pig/Poultry)</option>
+                                <option value="Medicine">Medicine/Vaccines</option>
+                                <option value="Disinfectant">Disinfectant</option>
+                                <option value="Equipment">Equipment</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Item Name</label>
+                            <input type="text" id="itemName" placeholder="e.g., Iron Supplement, Pork Grower 1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="itemQty" placeholder="Enter amount" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Unit</label>
+                            <select id="itemUnit">
+                                <option value="kg">Kg</option>
+                                <option value="L">Liters</option>
+                                <option value="units">Units</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn" onclick="addInventory()">Add Item</button>
+                    </form>
+                </div>
+
+                <!-- Inventory List Table -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3>📋 Current Inventory List</h3>
+                    <table id="inventoryTable" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                        <thead style="background-color: #f4f4f4;">
+                            <tr>
+                                <th style="padding: 10px; text-align: left;">Item Name</th>
+                                <th style="padding: 10px; text-align: left;">Category</th>
+                                <th style="padding: 10px; text-align: left;">Qty</th>
+                                <th style="padding: 10px; text-align: left;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryList">
+                            <tr>
+                                <td style="padding: 10px;">Pork Grower Pellets</td>
+                                <td style="padding: 10px;">Feed</td>
+                                <td style="padding: 10px;">500 kg</td>
+                                <td style="padding: 10px;"><span class="status-badge green">Good</span></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px;">Antibiotic Spray</td>
+                                <td style="padding: 10px;">Medicine</td>
+                                <td style="padding: 10px;">45 units</td>
+                                <td style="padding: 10px;"><span class="status-badge green">Good</span></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px;">Formaldehyde</td>
+                                <td style="padding: 10px;">Disinfectant</td>
+                                <td style="padding: 10px;">80 L</td>
+                                <td style="padding: 10px;"><span class="status-badge green">Good</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
